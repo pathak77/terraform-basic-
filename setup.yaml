@@ -1,0 +1,18 @@
+- name: Install DevOps Stack
+  hosts: all
+  become: yes
+  tasks:
+    - name: Install Docker
+      apt: { name: docker.io, state: present, update_cache: yes }
+    
+    - name: Install Kubectl (on both)
+      shell: "snap install kubectl --classic"
+
+    - name: Setup Jenkins (on Jenkins-Server only)
+      when: inventory_hostname == 'jenkins_ip'
+      block:
+        - apt: { name: openjdk-17-jre, state: present }
+        - shell: |
+            wget -O /usr/share/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+            echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" > /etc/apt/sources.list.d/jenkins.list
+            apt update && apt install jenkins -y
